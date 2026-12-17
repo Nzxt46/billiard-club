@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}История{% endblock %}
+{% block content %}
+<h3 class="mb-4">Закрытые счета</h3>
+<div class="card p-3">
+  {% if bookings %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Стол</th><th>Клиент</th><th>Дата</th>
+            <th>Аренда</th><th>Бар</th><th>Итого</th><th>Оформил</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>№ {{ b.number }}</td>
+          <td>{{ b.client_name }}</td>
+          <td>{{ b.start_time }}</td>
+          <td>{{ b.rent }} ₽</td>
+          <td>{{ b.bar }} ₽</td>
+          <td class="accent fw-bold">{{ b.total }} ₽</td>
+          <td>{{ b.username }}</td>
+          <td><a href="{{ url_for('bill', booking_id=b.id) }}"
+                 class="btn btn-sm btn-outline-light">Открыть</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-secondary mb-0">Закрытых счетов пока нет.</p>
+  {% endif %}
+</div>
+{% endblock %}

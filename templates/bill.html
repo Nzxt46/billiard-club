@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Счёт{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0">Счёт: стол № {{ b.number }}</h3>
+  {% if b.status == 'active' %}
+    <span class="badge bg-success fs-6">Открыт</span>
+  {% elif b.status == 'closed' %}
+    <span class="badge bg-secondary fs-6">Закрыт</span>
+  {% else %}
+    <span class="badge bg-danger fs-6">Отменён</span>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <p class="mb-1">Клиент: <strong>{{ b.client_name }}</strong></p>
+      <p class="text-secondary mb-4">{{ b.type }} · {{ b.start_time }} — {{ b.end_time }}</p>
+
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Позиция</th><th>Цена</th><th>Кол-во</th><th>Сумма</th>
+              <th class="no-print"></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Аренда стола ({{ b.hours }} ч)</td>
+            <td>{{ b.price_per_hour|int }} ₽</td>
+            <td>{{ b.hours }}</td>
+            <td>{{ b.rent }} ₽</td>
+            <td class="no-print"></td>
+          </tr>
+          {% for i in items %}
+          <tr>
+            <td>{{ i.name }}</td>
+            <td>{{ i.price|int }} ₽</td>
+            <td>{{ i.quantity }}</td>
+            <td>{{ i.sum|int }} ₽</td>
+            <td class="no-print">
+              {% if b.status == 'active' %}
+              <form method="post"
+                    action="{{ url_for('bar_delete', booking_id=b.id, order_id=i.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-sm btn-outline-light">Убрать</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="text-end">
+        <p class="text-secondary mb-1">Аренда: {{ b.rent }} ₽</p>
+        <p class="text-secondary mb-2">Бар: {{ b.bar_total }} ₽</p>
+        <h4>Итого: <span class="accent">{{ b.total }} ₽</span></h4>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 no-print">
+    {% if b.status == 'active' %}
+    <div class="card p-4 mb-3">
+      <h5 class="mb-3">Добавить из бара</h5>
+      <form method="post" action="{{ url_for('bar_add', booking_id=b.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="mb-3">
+          <label class="form-label">Позиция</label>
+          <select name="item_id" class="form-select">
+            {% for m in menu %}
+            <option value="{{ m.id }}">{{ m.name }} — {{ m.price|int }} ₽</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Количество</label>
+          <input type="number" name="quantity" class="form-control"
+                 value="1" min="1" max="20" required>
+        </div>
+        <button class="btn btn-accent w-100">Добавить</button>
+      </form>
+    </div>
+
+    <div class="card p-4">
+      <h5 class="mb-3">Закрытие счёта</h5>
+      <form method="post" action="{{ url_for('close_bill', booking_id=b.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-accent w-100"
+                onclick="return confirm('Закрыть счёт? После этого менять его нельзя.')">
+          Закрыть счёт
+        </button>
+      </form>
+    </div>
+    {% else %}
+    <div class="card p-4">
+      <button class="btn btn-accent w-100 mb-2" onclick="window.print()">Распечатать</button>
+      <a href="{{ url_for('history') }}" class="btn btn-outline-light w-100">К истории</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

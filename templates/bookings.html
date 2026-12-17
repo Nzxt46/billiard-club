@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Бронирования{% endblock %}
+{% block content %}
+<h3 class="mb-4">Активные бронирования</h3>
+<div class="card p-3">
+  {% if bookings %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr><th>Стол</th><th>Клиент</th><th>Начало</th><th>Конец</th>
+            <th>Аренда</th><th>Бар</th><th>Итого</th><th>Оформил</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>№ {{ b.number }} <span class="text-secondary small">{{ b.type }}</span></td>
+          <td>{{ b.client_name }}</td>
+          <td>{{ b.start_time }}</td>
+          <td>{{ b.end_time }}</td>
+          <td>{{ b.rent }} ₽</td>
+          <td>{{ b.bar }} ₽</td>
+          <td class="accent fw-bold">{{ b.total }} ₽</td>
+          <td>{{ b.username }}</td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('bill', booking_id=b.id) }}"
+                 class="btn btn-sm btn-accent">Счёт</a>
+              <form method="post" action="{{ url_for('cancel_booking', booking_id=b.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-sm btn-outline-light">Отменить</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-secondary mb-0">Активных бронирований нет.</p>
+  {% endif %}
+</div>
+{% endblock %}

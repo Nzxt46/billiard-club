@@ -1,0 +1,254 @@
+<div class="break-wrap in-hero">
+  <div class="break-stage">
+    <div class="break-table">
+      <canvas id="breakCanvas" data-club="{{ club_name }}" aria-label="Анимация: разбитие пирамиды"></canvas>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hero .break-wrap.in-hero { position: absolute; right: 8%; top: 30%;
+      width: 34%; transform: translateY(-50%); margin: 0; z-index: 1; }
+  .break-stage { perspective: 1300px; }
+  .break-table { transform: rotateX(40deg); transform-origin: 50% 60%;
+                 filter: drop-shadow(0 20px 16px rgba(0, 0, 0, .6)); }
+  .break-table canvas { width: 100%; height: auto; display: block; }
+  .hero { min-height: 400px; }
+  @media (max-width: 991px) { .hero .break-wrap.in-hero { display: none; } }
+</style>
+
+
+<style>
+  .break-wrap { position: relative; max-width: 1000px; margin: 0 auto 2.5rem; }
+  .break-stage { perspective: 1300px; margin: -10px 0 -50px; }
+  .break-table { transform: rotateX(40deg); transform-origin: 50% 60%;
+                 filter: drop-shadow(0 40px 30px rgba(0, 0, 0, .6)); }
+  .break-table canvas { width: 100%; height: auto; display: block; }
+  .break-replay { position: absolute; right: 0; bottom: 0; z-index: 2; }
+</style>
+
+<script>
+(function () {
+  const cv = document.getElementById("breakCanvas"), ctx = cv.getContext("2d");
+  const W = 900, H = 460, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+
+  const R = 13, TH = 3940, TOTAL = 7600;     // радиус шара, момент удара, длина анимации (мс)
+  const COL = {1:"#f2c200",2:"#1c4bd0",3:"#d62828",4:"#6a2ca0",5:"#f07f13",
+               6:"#1f8a3b",7:"#7b1e1e",8:"#111111",9:"#f2c200",10:"#1c4bd0",11:"#d62828"};
+  const POCKETS = [[46,46,20],[450,38,18],[854,46,20],[46,414,20],[450,422,18],[854,414,20]];
+  const clamp = u => Math.max(0, Math.min(1, u));
+  const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
+  const easeOut = u => 1 - (1 - u) * (1 - u);
+
+  /* ---------- стол (рисуется один раз) ---------- */
+  const bg = document.createElement("canvas");
+  bg.width = W * dpr; bg.height = H * dpr;
+  const b = bg.getContext("2d"); b.scale(dpr, dpr);
+  function rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  let GAPX = 450;                                   // x пробела между словами на столе
+  function buildTable() {
+    // дерево
+    let g = b.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#7a4a22"); g.addColorStop(.5, "#5a3317"); g.addColorStop(1, "#3d2210");
+    rr(b, 0, 0, W, H, 28); b.fillStyle = g; b.fill();
+    b.save(); rr(b, 0, 0, W, H, 28); b.clip();
+    for (let i = 0; i < 160; i++) {                       // волокна
+      b.strokeStyle = "rgba(0,0,0," + (.05 + Math.random() * .1) + ")";
+      b.lineWidth = .6 + Math.random() * 1.2;
+      const y = Math.random() * H;
+      b.beginPath(); b.moveTo(0, y);
+      b.bezierCurveTo(W*.3, y + Math.random()*6 - 3, W*.7, y + Math.random()*6 - 3, W, y + Math.random()*4 - 2);
+      b.stroke();
+    }
+    b.restore();
+    rr(b, 2, 2, W - 4, H - 4, 26); b.strokeStyle = "rgba(255,220,160,.25)"; b.lineWidth = 2; b.stroke();
+    rr(b, 30, 30, W - 60, H - 60, 8); b.fillStyle = "#2b170a"; b.fill();   // внутренний кант
+
+    // сукно
+    g = b.createRadialGradient(W/2, H/2, 40, W/2, H/2, 520);
+    g.addColorStop(0, "#25ab6e"); g.addColorStop(.6, "#13805a"); g.addColorStop(1, "#0a4a30");
+    b.fillStyle = g; b.fillRect(38, 38, W - 76, H - 76);
+    for (let i = 0; i < 2600; i++) {                      // фактура ткани
+      b.fillStyle = Math.random() < .5 ? "rgba(0,0,0,.05)" : "rgba(255,255,255,.04)";
+      b.fillRect(40 + Math.random() * (W - 80), 40 + Math.random() * (H - 80), 1, 1);
+    }
+    // резиновые борта
+    b.strokeStyle = "#0b6140"; b.lineWidth = 14; b.strokeRect(45, 45, W - 90, H - 90);
+    b.strokeStyle = "rgba(255,255,255,.18)"; b.lineWidth = 1.5; b.strokeRect(52, 52, W - 104, H - 104);
+
+    // алмазы на бортах
+    function diamond(x, y) {
+      const d = b.createRadialGradient(x - 1, y - 1, 0, x, y, 5);
+      d.addColorStop(0, "#ffffff"); d.addColorStop(1, "#cfc49c");
+      b.beginPath(); b.arc(x, y, 4.5, 0, 7); b.fillStyle = d; b.fill();
+      b.strokeStyle = "rgba(0,0,0,.45)"; b.lineWidth = 1; b.stroke();
+    }
+    [170, 270, 360, 540, 630, 730].forEach(x => { diamond(x, 19); diamond(x, H - 19); });
+    [130, 230, 330].forEach(y => { diamond(19, y); diamond(W - 19, y); });
+
+    // разметка и надпись
+    [[250, 230], [620, 230]].forEach(p => {
+      b.beginPath(); b.arc(p[0], p[1], 3, 0, 7); b.fillStyle = "rgba(255,255,255,.35)"; b.fill();
+    });
+    b.save(); b.globalAlpha = .12; b.fillStyle = "#fff"; b.textAlign = "center";
+    b.textBaseline = "middle";
+    b.font = "bold 80px 'Segoe Script', 'Brush Script MT', cursive";
+    const label = cv.dataset.club || "";
+    b.fillText(label, W / 2, H / 2);
+    const sp = label.indexOf(" ");
+    if (sp > 0) {                                   // середина пробела между первым и вторым словом
+      const total = b.measureText(label).width;
+      const before = b.measureText(label.slice(0, sp)).width;
+      const space = b.measureText(" ").width;
+      GAPX = W / 2 - total / 2 + before + space / 2;
+    }
+    b.restore();
+
+    // лузы
+    POCKETS.forEach(([x, y, r]) => {
+      b.beginPath(); b.arc(x, y, r + 8, 0, 7); b.fillStyle = "#1d0f06"; b.fill();
+      b.beginPath(); b.arc(x, y, r + 4, 0, 7); b.strokeStyle = "#c9a24a"; b.lineWidth = 2; b.stroke();
+      const h = b.createRadialGradient(x, y, 2, x, y, r);
+      h.addColorStop(0, "#000"); h.addColorStop(1, "#151515");
+      b.beginPath(); b.arc(x, y, r, 0, 7); b.fillStyle = h; b.fill();
+    });
+  }
+  buildTable();
+
+  /* ---------- шар ---------- */
+  function drawBall(x, y, n, scale, a, z) {
+    const r = R * scale * (1 + z * 0.0053), cy = y - z;
+    ctx.save();                                            // тень
+    ctx.globalAlpha = a * .38 * (1 - Math.min(z, 150) / 200);
+    ctx.fillStyle = "#000"; ctx.beginPath();
+    ctx.ellipse(x + 2, y + 4, R * scale * .95, R * scale * .75, 0, 0, 7); ctx.fill();
+    ctx.restore();
+
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.beginPath(); ctx.arc(x, cy, r, 0, 7); ctx.clip();
+    ctx.fillStyle = n > 8 ? "#f4f1e6" : COL[n]; ctx.fillRect(x - r, cy - r, 2*r, 2*r);
+    if (n > 8) { ctx.fillStyle = COL[n]; ctx.fillRect(x - r, cy - r * .55, 2*r, r * 1.1); }
+    ctx.fillStyle = "#f7f5ec"; ctx.beginPath(); ctx.arc(x, cy, r * .46, 0, 7); ctx.fill();
+    ctx.fillStyle = "#111"; ctx.font = "bold " + Math.round(r * .62) + "px Arial, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(n, x, cy + r * .04);
+    const g = ctx.createRadialGradient(x - r*.3, cy - r*.35, 0, x - r*.3, cy - r*.35, r * 1.6);
+    g.addColorStop(0, "rgba(255,255,255,.45)"); g.addColorStop(.35, "rgba(255,255,255,0)");
+    g.addColorStop(.75, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.6)");
+    ctx.fillStyle = g; ctx.fillRect(x - r, cy - r, 2*r, 2*r);
+    ctx.restore();
+
+    ctx.save(); ctx.globalAlpha = a * .75; ctx.fillStyle = "#fff"; ctx.beginPath();
+    ctx.ellipse(x - r * .38, cy - r * .42, r * .26, r * .15, -.6, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------- пирамида ---------- */
+  const RX = 620, RY = 230, order = [1, 9, 2, 10, 3, 11, 4, 5, 6, 7];
+  const rack = []; let k = 0;
+  const PI = [2, 1, 4, 0, 5, 3];                       // шар № k -> лунка (по одному в каждую)
+  for (let row = 0; row < 3; row++) for (let j = 0; j <= row; j++) {
+    const x = RX + row * 22.5, y = RY + (j - row / 2) * 26;
+    const pi = PI[k];
+    rack.push({ n: order[k], x, y, px: POCKETS[pi][0], py: POCKETS[pi][1], i: k,
+                d: row * 35 + (k * 37) % 60, D: 1000 + (k * 113) % 500,
+                c: (k % 2 ? 1 : -1) * (8 + (k * 5) % 9) });
+    k++;
+  }
+  function drawRackBall(o, t) {
+    const app = 1800 + o.i * 55;
+    if (t < app) return;
+    const u0 = clamp((t - app) / 350);
+    let x = o.x, y = o.y, s = .4 + .6 * u0, a = u0, z = 30 * (1 - u0);
+    const st = TH + o.d;
+    if (t > st) {
+      const u = clamp((t - st) / o.D);
+      if (u >= 1) return;
+      const e = 1 - Math.pow(1 - u, 1.6);
+      const dx = o.px - o.x, dy = o.py - o.y, len = Math.hypot(dx, dy);
+      const off = Math.sin(Math.PI * e) * o.c;            // лёгкая кривизна траектории
+      x = o.x + dx * e - dy / len * off; y = o.y + dy * e + dx / len * off;
+      if (u > .85) { const q = (u - .85) / .15; s *= 1 - .45 * q; a *= 1 - q; }
+    }
+    drawBall(x, y, o.n, s, a, z);
+  }
+
+  /* ---------- восьмёрка ---------- */
+  function bounce(u) {
+    const S = [[.45, 170], [.25, 70], [.17, 26], [.13, 8]]; let acc = 0;
+    for (let i = 0; i < S.length; i++) {
+      if (u < acc + S[i][0]) {
+        const s = (u - acc) / S[i][0];
+        return S[i][1] * (i === 0 ? 1 - s * s : 1 - Math.pow(2 * s - 1, 2));
+      }
+      acc += S[i][0];
+    }
+    return 0;
+  }
+  function drawEight(t) {
+    let x = 450, y = 230, z = 0, a = 1;
+    if (t < 1500) { a = clamp(t / 250); z = bounce(t / 1500); }
+    else if (t < 2400) x = 450 - 200 * ease((t - 1500) / 900);
+    else x = 250;
+    if (t >= 3560 && t < TH) x = 250 + 344 * ((t - 3560) / 380);
+    if (t >= TH) {
+      x = 594 - (594 - GAPX) * easeOut(clamp((t - TH) / 850));
+      const h1 = (t - TH - 900) / 520, h2 = (t - TH - 1500) / 340;
+      if (h1 > 0 && h1 < 1) z = 34 * (1 - Math.pow(2 * h1 - 1, 2));
+      if (h2 > 0 && h2 < 1) z = 14 * (1 - Math.pow(2 * h2 - 1, 2));
+    }
+    drawBall(x, y, 8, 1, a, z);
+  }
+
+  /* ---------- кий и удар ---------- */
+  function drawCue(t) {
+    if (t < 2600 || t > 4150) return;
+    let d, a = 1;
+    if (t < 3300) { d = 70 * easeOut((t - 2600) / 700); a = clamp((t - 2600) / 300); }
+    else if (t < 3450) d = 70;
+    else if (t < 3560) d = 70 - 70 * ((t - 3450) / 110);
+    else { d = -14 * easeOut(clamp((t - 3560) / 150)); a = 1 - clamp((t - 3700) / 450); }
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.translate(250 - R - 3 - d, 230); ctx.rotate(Math.PI + .035);
+    const L = 230, g = ctx.createLinearGradient(14, 0, L, 0);
+    g.addColorStop(0, "#f3dca8"); g.addColorStop(.45, "rgba(205,150,80,.9)"); g.addColorStop(1, "rgba(110,60,25,0)");
+    ctx.fillStyle = g; ctx.beginPath();
+    ctx.moveTo(14, -3); ctx.lineTo(L, -6.5); ctx.lineTo(L, 6.5); ctx.lineTo(14, 3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fafafa"; ctx.fillRect(0, -2.8, 14, 5.6);
+    ctx.fillStyle = "#3b7de0"; ctx.fillRect(-4, -2.8, 4, 5.6);
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(14, -1.5); ctx.lineTo(L * .6, -3); ctx.stroke();
+    ctx.restore();
+  }
+  function drawShock(t) {
+    if (t < TH || t > TH + 380) return;
+    const u = (t - TH) / 380;
+    ctx.save(); ctx.strokeStyle = "rgba(255,255,255," + (.7 * (1 - u)) + ")"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(606, 230, 10 + 55 * u, 0, 7); ctx.stroke(); ctx.restore();
+  }
+
+  /* ---------- цикл ---------- */
+  function render(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(bg, 0, 0, W, H);
+    rack.forEach(o => drawRackBall(o, t));
+    drawShock(t);
+    drawEight(t);
+    drawCue(t);
+  }
+  let t0, raf;
+  function frame(now) {
+    const t = now - t0;
+    render(Math.min(t, TOTAL));
+    if (t < TOTAL) raf = requestAnimationFrame(frame);
+  }
+  function play() { cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(frame); }
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) render(TOTAL);
+  else play();
+})();
+</script>

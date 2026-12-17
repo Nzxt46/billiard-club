@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Меню бара{% endblock %}
+{% block content %}
+<h3 class="section-title"><i class="bi bi-cup-hot"></i> Меню бара</h3>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <button class="chip active" data-cat="all">Всё меню</button>
+  {% for cat, items in groups %}
+    <button class="chip" data-cat="{{ cat }}">{{ cat }}</button>
+  {% endfor %}
+</div>
+
+{% for cat, items in groups %}
+<div class="menu-group mb-4" data-cat="{{ cat }}">
+  <h5 class="accent mb-2">{{ cat }}</h5>
+  <div class="card p-3">
+    <div class="row">
+      {% for m in items %}
+      <div class="col-lg-6 reveal" style="--i: {{ loop.index0 % 4 }};">
+        <div class="menu-row d-flex justify-content-between align-items-center gap-3 py-2 px-1 border-bottom"
+             style="border-color:#243444 !important;">
+          <div class="d-flex align-items-center gap-3">
+            <span class="menu-emoji">{{ m.emoji }}</span>
+            <div>
+              <div class="fw-semibold">{{ m.name }}</div>
+              {% if m.desc %}<div class="text-secondary small">{{ m.desc }}</div>{% endif %}
+            </div>
+          </div>
+          <span class="accent fw-bold text-nowrap">{{ m.price }} ₽</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<p class="text-secondary small mb-0"><i class="bi bi-exclamation-circle"></i>
+  Алкогольные напитки продаются только лицам старше 18 лет. Заказать можно у бармена или
+  попросить администратора добавить позиции в счёт вашего стола.</p>
+
+<script>
+  const chips = document.querySelectorAll(".chip");
+  const groups = document.querySelectorAll(".menu-group");
+  chips.forEach(c => c.addEventListener("click", () => {
+    chips.forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    const cat = c.dataset.cat;
+    groups.forEach(g => { g.style.display = (cat === "all" || g.dataset.cat === cat) ? "" : "none"; });
+  }));
+</script>
+{% endblock %}

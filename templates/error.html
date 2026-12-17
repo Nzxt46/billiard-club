@@ -1,0 +1,9 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4 text-center">
+  <h1 class="accent">{{ code }}</h1>
+  <p>{{ text }}</p>
+  <a href="{{ url_for('index') }}" class="btn btn-accent">На главную</a>
+</div>
+{% endblock %}

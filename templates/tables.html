@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Столы{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+  <h3 class="section-title flex-grow-1 mb-0"><i class="bi bi-grid-3x2-gap"></i> Столы</h3>
+  <span class="small text-secondary">
+    Занятость сегодня:
+    <span class="badge" style="background:#1f4d3a;">свободно</span>
+    <span class="badge bg-danger">занято</span>
+  </span>
+</div>
+<p class="text-secondary">Выберите стол и нажмите «Забронировать». Красные участки на шкале
+  показывают, когда стол уже занят сегодня.</p>
+
+<div class="row g-3 mb-5">
+  {% for t in tables %}
+  <div class="col-md-6 col-lg-4 reveal" style="--i: {{ loop.index0 }};">
+    <div class="card table-card h-100">
+      <div class="felt d-flex justify-content-between align-items-center">
+        <h4><i class="bi bi-record-circle"></i> Стол № {{ t.number }}</h4>
+        {% if t.busy_until %}
+          <span class="badge bg-danger">Занят</span>
+        {% else %}
+          <span class="badge bg-success"><span class="pulse-dot"></span>Свободен</span>
+        {% endif %}
+      </div>
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <p class="text-secondary mb-1">{{ t.type }}</p>
+        <p class="mb-3"><span class="accent fs-5">{{ t.price_per_hour }} ₽</span> / час</p>
+        <div class="timeline mb-1">
+          {% for b in t.bars %}
+            <div class="slot" style="left: {{ b.left }}%; width: {{ b.width }}%;"
+                 title="{{ b.label }}"></div>
+          {% endfor %}
+        </div>
+        <div class="d-flex justify-content-between small text-secondary mb-3">
+          <span>9:00</span><span>16:30</span><span>24:00</span>
+        </div>
+        {% if t.busy_until %}
+          <p class="text-secondary small">Освободится в {{ t.busy_until[11:] }}</p>
+        {% endif %}
+        <a href="{{ url_for('book', table_id=t.id) }}"
+           class="btn btn-accent mt-auto">Забронировать</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

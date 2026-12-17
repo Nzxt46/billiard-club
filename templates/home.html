@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}{{ club_name }}: бильярдный клуб{% endblock %}
+{% block content %}
+
+<div class="hero card p-4 p-md-5 mb-5">
+  <div class="snow" id="snow"></div>
+  {% include "break_intro.html" %}
+  <p class="text-uppercase accent fw-bold mb-1" style="letter-spacing:.15em;">Бильярдный клуб · Курск</p>
+  <h1 class="display-4 fw-bold mb-2">{{ club_name }}</h1>
+  <p class="text-secondary fs-5 mb-4" style="max-width: 560px;">Русский бильярд, пул и снукер.
+    Выберите стол, забронируйте время и приходите играть.</p>
+  <div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="#tables" class="btn btn-accent">Выбрать стол</a>
+    {% if not session.user_id %}
+      <a href="{{ url_for('register') }}" class="btn btn-outline-light">Создать аккаунт</a>
+    {% endif %}
+  </div>
+  <div class="row g-3">
+    <div class="col-md-4 d-flex align-items-center gap-3">
+      <i class="bi bi-grid-3x2-gap stat-icon"></i>
+      <div><strong><span data-count="{{ tables|length }}">0</span> столов</strong><br>
+        <span class="text-secondary small">3 вида игры</span></div>
+    </div>
+    <div class="col-md-4 d-flex align-items-center gap-3">
+      <i class="bi bi-clock stat-icon"></i>
+      <div><strong>9:00 – 24:00</strong><br>
+        <span class="text-secondary small">без выходных</span></div>
+    </div>
+    <div class="col-md-4 d-flex align-items-center gap-3">
+      <i class="bi bi-cup-hot stat-icon"></i>
+      <div><strong><span data-count="{{ menu_count }}">0</span> позиций в баре</strong><br>
+        <span class="text-secondary small">напитки и закуски</span></div>
+    </div>
+  </div>
+</div>
+ <div class="snow" id="snow"></div>
+<h3 class="section-title" id="about"><i class="bi bi-info-circle"></i> О клубе</h3>
+<div class="row g-4 mb-5">
+  <div class="col-lg-7 reveal">
+    <p class="fs-5">«{{ club_name }}» открылся в 2014 году в самом центре Курска: две комнаты,
+      два русских стола и один энтузиаст за барной стойкой.</p>
+    <p class="text-secondary">Сначала к нам заходили друзья друзей, потом пришли студенты
+      и игроки со своими киями. За двенадцать лет клуб вырос до шести столов трёх видов, обзавёлся
+      собственным баром и кухней. Каждую зиму мы проводим клубный кубок, а летом играем открытые
+      турниры.</p>
+    <p class="text-secondary mb-0">Мы любим бильярд за то, что он одинаково подходит и для
+      серьёзной партии, и для вечера с друзьями. Столы обслуживаются каждую неделю, сукно меняем
+      по мере износа, а на каждом столе можно заказать напитки и закуски прямо в игру.</p>
+  </div>
+  <div class="col-lg-5">
+    <div class="row g-3">
+      <div class="col-6 reveal" style="--i:1"><div class="card p-3 text-center h-100">
+        <div class="big-number"><span data-count="12">0</span></div>
+        <div class="text-secondary small mt-1">лет работы</div></div></div>
+      <div class="col-6 reveal" style="--i:2"><div class="card p-3 text-center h-100">
+        <div class="big-number"><span data-count="{{ tables|length }}">0</span></div>
+        <div class="text-secondary small mt-1">бильярдных столов</div></div></div>
+      <div class="col-6 reveal" style="--i:3"><div class="card p-3 text-center h-100">
+        <div class="big-number"><span data-count="{{ menu_count }}">0</span></div>
+        <div class="text-secondary small mt-1">позиций в меню</div></div></div>
+      <div class="col-6 reveal" style="--i:4"><div class="card p-3 text-center h-100">
+        <div class="big-number"><span data-count="3">0</span></div>
+        <div class="text-secondary small mt-1">вида игры</div></div></div>
+    </div>
+  </div>
+</div>
+
+<h3 class="section-title" id="games"><i class="bi bi-trophy"></i> Во что играем</h3>
+<div class="row g-3 mb-5">
+  <div class="col-lg-4 reveal">
+    <div class="card feature-card p-4">
+      <div class="feature-icon"><i class="bi bi-record-circle"></i></div>
+      <h4>Русский бильярд</h4>
+      <p class="text-secondary">Самая сложная игра на нашем списке: большие шары, узкие лузы и
+        мало прощающие удары. Классика, которую любят ценители.</p>
+      <ul class="fact-list">
+        <li>15 пронумерованных шаров и биток</li>
+        <li>Диаметр шара 68 мм</li>
+        <li>Столы № 1 и № 2</li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-4 reveal" style="--i:1">
+    <div class="card feature-card p-4">
+      <div class="feature-icon"><i class="bi bi-8-circle"></i></div>
+      <h4>Пул</h4>
+      <p class="text-secondary">Американский бильярд, самый популярный формат для компании.
+        Правила простые, лузы просторнее, а партии динамичные.</p>
+      <ul class="fact-list">
+        <li>Игры «Восьмёрка» и «Девятка»</li>
+        <li>Диаметр шара 57 мм</li>
+        <li>Столы № 3 и № 4</li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-4 reveal" style="--i:2">
+    <div class="card feature-card p-4">
+      <div class="feature-icon"><i class="bi bi-bullseye"></i></div>
+      <h4>Снукер</h4>
+      <p class="text-secondary">Британская классика: огромный стол, маленькие шары и ставка на
+        точность и расчёт на несколько ходов вперёд.</p>
+      <ul class="fact-list">
+        <li>15 красных, 6 цветных шаров и биток</li>
+        <li>Диаметр шара 52,5 мм</li>
+        <li>Столы № 5 и № 6</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2" id="tables">
+  <h3 class="section-title flex-grow-1 mb-0"><i class="bi bi-grid-3x2-gap"></i> Столы</h3>
+  <span class="small text-secondary">
+    Занятость сегодня:
+    <span class="badge" style="background:#1f4d3a;">свободно</span>
+    <span class="badge bg-danger">занято</span>
+  </span>
+</div>
+<div class="row g-3 mb-5">
+  {% for t in tables %}
+  <div class="col-md-6 col-lg-4 reveal" style="--i: {{ loop.index0 }};">
+    <div class="card table-card h-100">
+      <div class="felt d-flex justify-content-between align-items-center">
+        <h4><i class="bi bi-record-circle"></i> Стол № {{ t.number }}</h4>
+        {% if t.busy_until %}
+          <span class="badge bg-danger">Занят</span>
+        {% else %}
+          <span class="badge bg-success"><span class="pulse-dot"></span>Свободен</span>
+        {% endif %}
+      </div>
+      <div class="p-3 d-flex flex-column flex-grow-1">
+        <p class="text-secondary mb-1">{{ t.type }}</p>
+        <p class="mb-3"><span class="accent fs-5">{{ t.price_per_hour }} ₽</span> / час</p>
+        <div class="timeline mb-1">
+          {% for b in t.bars %}
+            <div class="slot" style="left: {{ b.left }}%; width: {{ b.width }}%;"
+                 title="{{ b.label }}"></div>
+          {% endfor %}
+        </div>
+        <div class="d-flex justify-content-between small text-secondary mb-3">
+          <span>9:00</span><span>16:30</span><span>24:00</span>
+        </div>
+        {% if t.busy_until %}
+          <p class="text-secondary small">Освободится в {{ t.busy_until[11:] }}</p>
+        {% endif %}
+        <a href="{{ url_for('book', table_id=t.id) }}"
+           class="btn btn-accent mt-auto">Забронировать</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+  <h3 class="section-title flex-grow-1 mb-0"><i class="bi bi-megaphone"></i> Акции и новости</h3>
+  <a href="{{ url_for('news') }}" class="accent ms-3 text-nowrap">Все новости →</a>
+</div>
+<div class="row g-3 mb-5">
+  {% for n in news %}
+  <div class="col-lg-4 reveal" style="--i: {{ loop.index0 }};">
+    <div class="card feature-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="news-tag tag-{{ n.tag }}">{{ n.tag_name }}</span>
+        <span class="text-secondary small">{{ n.date }}</span>
+      </div>
+      <h5><i class="bi {{ n.icon }} accent"></i> {{ n.title }}</h5>
+      <p class="text-secondary mb-0">{{ n.text }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card p-4 mb-4 reveal">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h4 class="mb-1">Меню бара: {{ menu_count }} позиций</h4>
+      <p class="text-secondary mb-0">Коктейли, пиво, закуски, горячее и десерты: всё прямо к столу.</p>
+    </div>
+    <a href="{{ url_for('menu') }}" class="btn btn-accent">Смотреть меню</a>
+  </div>
+</div>
+
+<script>
+  // счётчики: числа «набегают» от нуля примерно за 1,2 секунды
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const target = parseInt(el.dataset.count, 10);
+    const step = Math.max(15, Math.round(1200 / Math.max(target, 1)));
+    let n = 0;
+    const timer = setInterval(() => {
+      n += 1;
+      el.textContent = n;
+      if (n >= target) clearInterval(timer);
+    }, step);
+  });
+
+  // снег в шапке (сезонное украшение; чтобы убрать, удалите этот блок)
+  const snow = document.getElementById("snow");
+  for (let i = 0; i < 30; i++) {
+    const f = document.createElement("span");
+    const size = 2 + Math.random() * 4;
+    f.className = "flake";
+    f.style.width = f.style.height = size + "px";
+    f.style.left = Math.random() * 100 + "%";
+    f.style.animationDuration = 6 + Math.random() * 8 + "s";
+    f.style.animationDelay = "-" + Math.random() * 10 + "s";
+    snow.appendChild(f);
+  }
+</script>
+{% endblock %}

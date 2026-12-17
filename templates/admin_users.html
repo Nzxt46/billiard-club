@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<h3 class="mb-4">Пользователи</h3>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card p-3">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr><th>Логин / email</th><th>Роль</th><th>Статус</th><th>Действия</th></tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td>{{ u.username }}</td>
+              <td>{{ {'admin': 'администратор', 'staff': 'сотрудник', 'client': 'клиент'}[u.role] }}</td>
+              <td>
+                {% if u.locked %}
+                  <span class="badge bg-danger">Заблокирован</span>
+                {% else %}
+                  <span class="badge bg-success">Активен</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="d-flex gap-2 flex-wrap">
+                  {% if u.locked %}
+                  <form method="post"
+                        action="{{ url_for('admin_user_unlock', user_id=u.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-sm btn-accent">Разблокировать</button>
+                  </form>
+                  {% endif %}
+                  <form method="post" class="d-flex gap-2"
+                        action="{{ url_for('admin_user_password', user_id=u.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="password" name="password" class="form-control form-control-sm"
+                           placeholder="Новый пароль" maxlength="100" required>
+                    <button class="btn btn-sm btn-outline-light">Сменить</button>
+                  </form>
+                  {% if u.id != session.user_id %}
+                  <form method="post"
+                        action="{{ url_for('admin_user_delete', user_id=u.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Удалить пользователя {{ u.username }}?')">
+                      Удалить
+                    </button>
+                  </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <h5 class="mb-3">Новый сотрудник</h5>
+      <form method="post" action="{{ url_for('admin_user_add') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="mb-3">
+          <label class="form-label">Логин</label>
+          <input type="text" name="username" class="form-control"
+                 minlength="3" maxlength="30" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Пароль</label>
+          <input type="password" name="password" class="form-control"
+                 minlength="8" maxlength="100" required>
+          <div class="form-text text-secondary">
+            От 8 символов, заглавные и строчные буквы, цифра.</div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Роль</label>
+          <select name="role" class="form-select">
+            <option value="staff">Сотрудник</option>
+            <option value="admin">Администратор</option>
+          </select>
+        </div>
+        <button class="btn btn-accent w-100">Создать</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

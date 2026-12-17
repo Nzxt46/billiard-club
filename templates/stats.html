@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Моя статистика{% endblock %}
+{% block content %}
+<h3 class="section-title"><i class="bi bi-bar-chart"></i> Моя статистика</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3 reveal"><div class="card p-3 text-center h-100">
+    <div class="big-number">{{ visits }}</div>
+    <div class="text-secondary small mt-1">визитов</div></div></div>
+  <div class="col-6 col-lg-3 reveal" style="--i:1"><div class="card p-3 text-center h-100">
+    <div class="big-number">{{ hours }}</div>
+    <div class="text-secondary small mt-1">часов за столом</div></div></div>
+  <div class="col-6 col-lg-3 reveal" style="--i:2"><div class="card p-3 text-center h-100">
+    <div class="big-number">{{ spent }} ₽</div>
+    <div class="text-secondary small mt-1">потрачено (аренда и бар)</div></div></div>
+  <div class="col-6 col-lg-3 reveal" style="--i:3"><div class="card p-3 text-center h-100">
+    <div class="fs-5 fw-bold accent" style="line-height:2.2rem;">{{ favorite or '—' }}</div>
+    <div class="text-secondary small mt-1">любимая игра</div></div></div>
+</div>
+
+<div class="card p-4 reveal">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="mb-0"><i class="bi bi-award accent"></i> Ваш уровень: {{ level }}</h5>
+    {% if next_name %}
+      <span class="text-secondary small">До уровня «{{ next_name }}»: ещё {{ to_next }} виз.</span>
+    {% else %}
+      <span class="accent small">Максимальный уровень</span>
+    {% endif %}
+  </div>
+  <div class="progress" style="height: 12px; background:#0f1720;">
+    <div class="progress-bar" role="progressbar"
+         style="width: {{ percent }}%; background:#3ddc97;"></div>
+  </div>
+  <p class="text-secondary small mt-3 mb-0">Уровень растёт с каждым оплаченным визитом: 5 визитов
+    — «Игрок», 15 — «Мастер», 30 — «Легенда». Учитываются только закрытые счета.</p>
+</div>
+
+<div class="mt-3">
+  <a href="{{ url_for('cabinet') }}" class="btn btn-outline-light">К моим броням</a>
+  <a href="{{ url_for('tables') }}#tables" class="btn btn-accent">Забронировать стол</a>
+</div>
+{% endblock %}

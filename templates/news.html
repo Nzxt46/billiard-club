@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Акции и новости{% endblock %}
+{% block content %}
+<h3 class="section-title"><i class="bi bi-megaphone"></i> Акции и новости</h3>
+<div class="row g-3">
+  {% for n in news %}
+  <div class="col-lg-6 reveal" style="--i: {{ loop.index0 % 4 }};">
+    <div class="card feature-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="news-tag tag-{{ n.tag }}">{{ n.tag_name }}</span>
+        <span class="text-secondary small"><i class="bi bi-calendar-event"></i> {{ n.date }}</span>
+      </div>
+      <h5><i class="bi {{ n.icon }} accent"></i> {{ n.title }}</h5>
+      <p class="text-secondary mb-0">{{ n.text }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<p class="text-secondary small mt-4 mb-0">Скидки по акциям оформляет администратор при
+  оплате счёта. Акции не суммируются.</p>
+{% endblock %}

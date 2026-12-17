@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+{% macro status_badge(s) %}
+  {% if s == 'active' %}<span class="badge bg-success">Активна</span>
+  {% elif s == 'closed' %}<span class="badge bg-secondary">Завершена</span>
+  {% else %}<span class="badge bg-danger">Отменена</span>{% endif %}
+{% endmacro %}
+
+<h3 class="mb-4">Личный кабинет</h3>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card p-4 mb-3">
+      <h5 class="mb-3">Профиль</h5>
+      <p class="mb-1"><span class="text-secondary">Имя и фамилия:</span> {{ user.full_name }}</p>
+      <p class="mb-1"><span class="text-secondary">Email:</span> {{ user.username }}</p>
+      <p class="mb-0"><span class="text-secondary">Телефон:</span> {{ phone }}</p>
+    </div>
+    <div class="card p-4">
+      <h5 class="mb-3">Смена пароля</h5>
+      <form method="post" action="{{ url_for('client_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="mb-3">
+          <input type="password" name="old_password" class="form-control"
+                 placeholder="Текущий пароль" maxlength="100" required>
+        </div>
+        <div class="mb-3">
+          <input type="password" name="new_password" class="form-control"
+                 placeholder="Новый пароль" minlength="8" maxlength="100" required>
+        </div>
+        <button class="btn btn-accent w-100">Сменить</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">Активные брони</h5>
+        <a href="{{ url_for('tables') }}" class="btn btn-sm btn-accent">Забронировать стол</a>
+      </div>
+      {% if active %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Стол</th><th>Начало</th><th>Конец</th><th>Сумма</th><th></th></tr></thead>
+          <tbody>
+            {% for b in active %}
+            <tr>
+              <td>№ {{ b.number }} <span class="text-secondary small">{{ b.type }}</span></td>
+              <td>{{ b.start_time }}</td>
+              <td>{{ b.end_time }}</td>
+              <td>{{ b.total }} ₽</td>
+              <td>
+                {% if b.can_cancel %}
+                <form method="post" action="{{ url_for('client_cancel', booking_id=b.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn-sm btn-outline-light"
+                          onclick="return confirm('Отменить бронь?')">Отменить</button>
+                </form>
+                {% else %}
+                  <span class="text-secondary small">отмена за {{ cancel_hours }} ч</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-secondary mb-0">Активных броней нет.</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-3">
+      <h5 class="mb-2">История</h5>
+      {% if past %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Стол</th><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead>
+          <tbody>
+            {% for b in past %}
+            <tr>
+              <td>№ {{ b.number }}</td>
+              <td>{{ b.start_time }}</td>
+              <td>{{ b.total }} ₽</td>
+              <td>{{ status_badge(b.status) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-secondary mb-0">Пока пусто.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
