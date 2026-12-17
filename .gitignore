@@ -1,0 +1,13 @@
+.venv/
+.idea/
+__pycache__/
+.env
+.work/
+.env.*
+!.env.example
+*.csv
+*.doc
+*.docx
+*.pdf
+.postman/
+postman/globals/
